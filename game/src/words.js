@@ -48,7 +48,9 @@ export function fitsCount(letter, patterns) {
  * answer A and a decoy D first, take four "pair words" that admit BOTH A and
  * D in the blank spot, plus one "key word" that admits A but not D. Then
  * verify the whole set against all 26 letters before accepting it.
- * Returns { patterns: [{text, blank}], answer, decoys: [{letter, fits}] }.
+ * Returns { patterns: [{text, blank}], answer, decoys: [{letter, fits}],
+ * keyIndex } — keyIndex is the row whose word admits the answer but not
+ * the decoy: the "key word" that rules the decoy out.
  * `text` holds the word with the answer letter blanked out as '_'.
  */
 export function buildPuzzle(rng, usedWords) {
@@ -94,6 +96,7 @@ export function buildPuzzle(rng, usedWords) {
       const j = Math.floor(rng() * (i + 1));
       [all[i], all[j]] = [all[j], all[i]];
     }
+    const keyIndex = all.indexOf(key);
     const patterns = all.map(({ word, blank }) => ({
       text: word.slice(0, blank) + '_' + word.slice(blank + 1),
       blank,
@@ -112,7 +115,7 @@ export function buildPuzzle(rng, usedWords) {
     if (fitsCount(answer, patterns) !== 5) continue;
     if (fitsCount(decoy, patterns) !== 4) continue;
     for (const { word } of all) usedWords.add(word);
-    return { patterns, answer, decoys: decoys.slice(0, 3) };
+    return { patterns, answer, decoys: decoys.slice(0, 3), keyIndex };
   }
   return null;
 }

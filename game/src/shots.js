@@ -11,18 +11,15 @@ export function stageShot(game, shot) {
   }
   if (shot === 'play') {
     game.start();
-    // Jump to puzzle 3 and play its first decoy wrong, so the feedback
-    // line shows a real "FITS 4 OF 5" and the keyboard carries the count.
-    state.round = 2;
-    state.screen = 'play';
-    // Re-begin round 3 cleanly (start() began round 1).
-    game.state.tried = new Set();
-    game.state.wrongCount = 0;
-    game.state.fitsByLetter = {};
-    game.state.lastGuess = null;
-    game.state.hintUsed = false;
-    game.state.revealed = new Set();
-    game.state.roundStart = Date.now();
+    // Solve puzzles 1 and 2 for real first, so the chain strip shows two
+    // link letters when puzzle 3 opens — the chain is built, not faked.
+    for (let r = 0; r < 2; r++) {
+      game.guess(game.current().answer);
+      game.next();
+    }
+    // Now on puzzle 3: play its first decoy wrong, so the feedback line
+    // shows a real "FITS 4 OF 5", the keyboard carries the count, and the
+    // four words the decoy fits ghost its letter into their blanks.
     const puzzle = game.current();
     const decoy = puzzle.decoys[0];
     if (decoy) game.guess(decoy.letter);
@@ -30,12 +27,18 @@ export function stageShot(game, shot) {
   }
   if (shot === 'link') {
     game.start();
+    // Solve puzzle 1 for real: its link letter joins the chain.
     const puzzle = game.current();
     game.guess(puzzle.answer);
     return;
   }
   if (shot === 'end') {
     game.start();
+    // Solve puzzles 1–5 for real: a five-link best chain, earned in play.
+    for (let r = 0; r < 5; r++) {
+      game.guess(game.current().answer);
+      game.next();
+    }
     state.screen = 'over';
     state.round = 9; // finished all ten, so the top bar reads 10/10
     state.score = 1240;

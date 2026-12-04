@@ -88,5 +88,38 @@ check('same seed -> same puzzles', a === b);
 const c = buildGamePuzzles(43).map((p) => p.patterns.map((x) => x.text).join('|')).join(';');
 check('different seed -> different puzzles', a !== c);
 
+// 5. Key word: the row that rules the decoy out.
+for (let seed = 1; seed <= 10; seed++) {
+  for (const p of buildGamePuzzles(seed)) {
+    check('keyIndex is a valid row', Number.isInteger(p.keyIndex) && p.keyIndex >= 0 && p.keyIndex < 5, JSON.stringify(p.keyIndex));
+    const keyPat = [p.patterns[p.keyIndex]];
+    check('key word admits the answer', fitsCount(p.answer, keyPat) === 1);
+    check('key word rules out a decoy', p.decoys.some((d) => fitsCount(d.letter, keyPat) === 0));
+  }
+}
+
+// 6. The chain: grows on solves, breaks on a lost life, best kept.
+const g2 = createGame(7);
+const s2 = g2.state;
+g2.start();
+g2.guess(g2.current().answer);
+check('chain gains the link letter on a solve', s2.chain.length === 1 && s2.chain[0] === g2.state.puzzles[0].answer, JSON.stringify(s2.chain));
+g2.next();
+g2.guess(g2.current().answer);
+g2.next();
+g2.guess(g2.current().answer);
+check('chain grows to 3 after 3 solves', s2.chain.length === 3, JSON.stringify(s2.chain));
+check('bestChain snapshots the 3-link chain', s2.bestChain.length === 3 && s2.bestChain.join('') === s2.chain.join(''));
+check('streak bonus still counts chain links', s2.streak === 3);
+// Lose a life on the next puzzle: three wrong guesses.
+g2.next();
+const p4 = g2.current();
+const bads = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter((L) => L !== p4.answer);
+g2.guess(bads[0]); g2.guess(bads[1]); g2.guess(bads[2]);
+check('lost life breaks the chain', s2.chain.length === 0 && s2.lives === 2);
+check('bestChain survives the break', s2.bestChain.length === 3);
+g2.restart();
+check('restart clears chain and bestChain', s2.chain.length === 0 && s2.bestChain.length === 0 && s2.bestStreak === 0);
+
 console.log(`probe: ${pass} passed, ${fail} failed, ${puzzles} puzzles verified`);
 process.exit(fail ? 1 : 0);

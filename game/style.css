@@ -9,35 +9,53 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
-#app { width: 1280px; height: 720px; margin: 0 auto; padding: 24px 48px; position: relative; overflow: hidden; }
+#app { width: 1280px; height: 720px; margin: 0 auto; padding: 12px 48px; position: relative; overflow: hidden; }
 .amber { color: #b98a00; }
 
 /* top bar */
-.topbar { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 12px; border-bottom: 2px solid #232323; }
-.title { font-family: Georgia, "Times New Roman", serif; font-size: 40px; font-weight: 700; letter-spacing: 6px; }
+.topbar { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 10px; border-bottom: 2px solid #232323; }
+.title { font-family: Georgia, "Times New Roman", serif; font-size: 36px; font-weight: 700; letter-spacing: 6px; }
 .title::after { content: ""; display: block; width: 120px; height: 4px; background: #f2b705; margin-top: 4px; }
+
+/* the chain — link letters of consecutive solves, as medallions */
+.chainrow { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 10px; min-height: 46px; }
+.chainlabel { font-size: 13px; letter-spacing: 3px; color: #8a8378; font-weight: 700; margin-right: 4px; }
+.link {
+  width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;
+  background: #f2b705; border: 2px solid #b98a00; border-radius: 50%;
+  font-size: 24px; font-weight: 800; color: #232323;
+}
+.link.next { background: transparent; border-style: dashed; border-color: #c9c2b2; color: #b9b2a2; }
+.chainnote { font-size: 14px; color: #8a8378; }
 .meta { font-size: 15px; letter-spacing: 1px; color: #55524a; }
 .meta .hearts { color: #c0392b; font-size: 17px; letter-spacing: 2px; }
 .meta .hearts .lost { color: #d8d2c4; }
 
 /* word rows + link line */
-.words { position: relative; width: 560px; margin: 14px auto 0; display: flex; flex-direction: column; gap: 8px; }
-.linkline { position: absolute; left: 50%; top: 8px; bottom: 8px; width: 6px; margin-left: -3px; background: #f2b705; border-radius: 3px; z-index: 0; }
+.words { position: relative; width: 820px; margin: 8px auto 0; display: flex; flex-direction: column; gap: 6px; }
+.linkline { position: absolute; left: 50%; top: 6px; bottom: 6px; width: 10px; margin-left: -5px; background: #f2b705; border-radius: 5px; z-index: 0; }
 .word { display: flex; justify-content: center; gap: 6px; position: relative; z-index: 1; }
 .tile {
-  width: 44px; height: 52px; display: flex; align-items: center; justify-content: center;
+  width: 62px; height: 64px; display: flex; align-items: center; justify-content: center;
   background: #fff; border: 1.5px solid #ddd5c4; border-radius: 10px;
-  font-size: 32px; font-weight: 600; text-transform: uppercase;
+  font-size: 42px; font-weight: 600; text-transform: uppercase;
 }
 .tile.blank { border: 2px dashed #f2b705; background: #fffbe8; }
+.tile.blank.ghost { color: #d4a017; }
 .tile.blank.revealed { border-style: solid; border-color: #f2b705; color: #b98a00; }
 .tile.solved { background: #e4f2e7; border-color: #3d8b4f; color: #2c6b3a; }
 .tile.blank.solved { background: #3d8b4f; border-color: #3d8b4f; color: #fff; }
+/* KEY pill: marks the word that rules the decoy out. */
+.keypill {
+  position: absolute; left: calc(50% + 270px); top: 50%; transform: translateY(-50%);
+  background: #f2b705; color: #232323; font-size: 13px; font-weight: 800; letter-spacing: 2px;
+  padding: 5px 10px; border-radius: 999px; white-space: nowrap;
+}
 .word.flash .tile.blank { animation: wobble 0.45s ease; }
 @keyframes wobble { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 
 /* feedback + next */
-.feedback { text-align: center; font-size: 19px; margin-top: 12px; min-height: 28px; letter-spacing: 0.5px; }
+.feedback { text-align: center; font-size: 20px; margin-top: 6px; min-height: 28px; letter-spacing: 0.5px; }
 .feedback b { color: #b98a00; }
 .feedback.good { color: #2c6b3a; font-size: 22px; font-weight: 700; }
 .feedback.good b { color: #2c6b3a; }
@@ -45,10 +63,10 @@ body {
 .nextrow { text-align: center; margin-top: 8px; }
 
 /* keyboard */
-.kbd { margin: 8px auto 0; width: 660px; }
-.krow { display: flex; justify-content: center; gap: 7px; margin-bottom: 6px; }
+.kbd { margin: 6px auto 0; width: 660px; }
+.krow { display: flex; justify-content: center; gap: 6px; margin-bottom: 5px; }
 .key {
-  width: 52px; height: 48px; display: flex; align-items: center; justify-content: center;
+  width: 52px; height: 42px; display: flex; align-items: center; justify-content: center;
   background: #fff; border: 1px solid #ddd5c4; border-radius: 10px;
   font-size: 21px; font-weight: 600; color: #232323; cursor: pointer; position: relative;
   font-family: inherit; padding: 0;
@@ -66,28 +84,32 @@ body {
   cursor: pointer; font-family: inherit;
 }
 .bigbtn:hover { background: #ffd21f; }
-.bigbtn.start { margin-top: 18px; }
+.bigbtn.start { margin-top: 10px; }
 
 /* title + end screens */
-.hero { text-align: center; padding-top: 14px; }
-.tagline { font-family: Georgia, serif; font-size: 34px; font-weight: 700; margin-bottom: 20px; }
-.howto { width: 620px; margin: 0 auto; text-align: left; font-size: 18px; line-height: 1.5; }
-.howrow { margin-bottom: 10px; }
+.hero { text-align: center; padding-top: 8px; }
+.tagline { font-family: Georgia, serif; font-size: 32px; font-weight: 700; margin-bottom: 10px; }
+.howto { width: 680px; margin: 0 auto; text-align: left; font-size: 18px; line-height: 1.45; }
+.howrow { margin-bottom: 6px; }
 .howrow .n {
   display: inline-flex; width: 26px; height: 26px; border-radius: 50%;
   background: #f2b705; color: #232323; font-size: 15px; font-weight: 700;
   align-items: center; justify-content: center; margin-right: 8px;
 }
-.example { margin: 14px auto 0; width: 340px; display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.example { margin: 10px auto 0; width: 420px; display: flex; flex-direction: column; gap: 4px; align-items: center; }
 .example .word { gap: 5px; }
-.example .tile { width: 34px; height: 42px; font-size: 26px; }
+.example .tile { width: 40px; height: 46px; font-size: 28px; }
 .example .tile.blank.demo { background: #3d8b4f; border: 2px solid #3d8b4f; color: #fff; }
 .excap { margin-top: 8px; font-size: 15px; color: #55524a; letter-spacing: 1px; }
-.bestline { margin-top: 10px; font-size: 15px; color: #8a8378; }
-.bigscore { font-size: 96px; font-weight: 800; line-height: 1; margin: 10px 0 16px; }
+.bestline { margin-top: 8px; font-size: 15px; color: #8a8378; }
+/* End screen: center the payoff block instead of leaving a void below. */
+.hero.over { padding-top: 52px; }
+.bigscore { font-size: 88px; font-weight: 800; line-height: 1; margin: 8px 0 14px; }
 .stats { font-size: 19px; color: #55524a; margin-bottom: 8px; }
 
-/* Narrow screens: scale the desktop layout down instead of overflowing. */
+/* Narrow screens: the scale is set from JS (main.js fit()), because
+   scale() needs a unitless number and calc() cannot turn vw into one.
+   This rule only stops sideways scrolling. */
 @media (max-width: 1280px) {
-  #app { transform: scale(calc(100vw / 1280)); transform-origin: top center; }
+  html, body { overflow-x: hidden; }
 }

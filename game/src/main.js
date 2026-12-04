@@ -16,6 +16,19 @@ const game = createGame(seed);
 const app = document.getElementById('app');
 let advanceTimer = null;
 
+// Fit narrow screens: scale the fixed 1280x720 layout down. CSS cannot
+// turn vw into the unitless number scale() needs, so it is done here.
+function fit() {
+  const s = Math.min(1, window.innerWidth / 1280);
+  app.style.transform = s === 1 ? '' : `scale(${s})`;
+  // Origin top LEFT: the 1280px box overflows a narrow viewport to the
+  // right (auto margins resolve to 0), so centering the origin would push
+  // the scaled layout off-screen.
+  app.style.transformOrigin = 'top left';
+}
+fit();
+window.addEventListener('resize', fit);
+
 function draw() { render(app, game.state); }
 game.on(draw);
 draw();

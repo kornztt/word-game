@@ -16,6 +16,21 @@ function hearts(n) {
   return '♥'.repeat(Math.max(0, n)) + '<span class="lost">' + '♥'.repeat(Math.max(0, 3 - n)) + '</span>';
 }
 
+/** The chain: link letters of consecutive solves, as big medallions.
+ *  Title shows a sample chain; play shows the live chain; the end screen
+ *  shows the best chain of the game. One dashed slot marks the next link. */
+function chainStrip(s) {
+  let letters, label;
+  if (s.screen === 'title') { letters = ['A', 'E', 'T']; label = 'CHAIN'; }
+  else if (s.screen === 'over') { letters = s.bestChain; label = 'BEST CHAIN'; }
+  else { letters = s.chain; label = 'CHAIN'; }
+  const medallions = letters.map((L) => `<span class="link">${esc(L)}</span>`).join('');
+  const next = s.screen === 'over' ? '' : '<span class="link next">?</span>';
+  const empty = letters.length === 0 && s.screen !== 'title'
+    ? '<span class="chainnote">solve a puzzle to start the chain</span>' : '';
+  return `<div class="chainrow"><span class="chainlabel">${label}</span>${medallions}${next}${empty}</div>`;
+}
+
 function topbar(s) {
   const round = s.screen === 'title' ? '–' : `${Math.min(s.round + 1, 10)}/10`;
   return `<header class="topbar">
@@ -24,20 +39,24 @@ function topbar(s) {
   </header>`;
 }
 
-function wordRow(p, i, solved, isRevealed, answer, flashLetter, flashFits) {
+function wordRow(p, i, solved, isRevealed, answer, flashLetter, flashFits, isKey) {
   const tiles = [];
   for (let j = 0; j < p.text.length; j++) {
     const ch = p.text[j];
     if (ch === '_') {
+      // A wrong guess ghosts its letter into the blanks it fits, so the
+      // player SEES which four words the decoy fits.
+      const ghost = flashLetter && flashFits && flashFits[i] && !solved && !isRevealed;
       const filled = (solved || isRevealed) ? answer : '';
-      const cls = solved ? ' solved' : isRevealed ? ' revealed' : '';
-      tiles.push(`<span class="tile blank${cls}">${filled ? esc(filled) : ''}</span>`);
+      const cls = solved ? ' solved' : isRevealed ? ' revealed' : ghost ? ' ghost' : '';
+      tiles.push(`<span class="tile blank${cls}">${filled ? esc(filled) : ghost ? esc(flashLetter) : ''}</span>`);
     } else {
       tiles.push(`<span class="tile${solved ? ' solved' : ''}">${esc(ch)}</span>`);
     }
   }
   const flash = flashLetter && flashFits && flashFits[i] ? ' flash' : '';
-  return `<div class="word${flash}" data-word="${i}">${tiles.join('')}</div>`;
+  const key = isKey && !solved ? '<span class="keypill">KEY</span>' : '';
+  return `<div class="word${flash}" data-word="${i}">${tiles.join('')}${key}</div>`;
 }
 
 function keyboard(s) {
@@ -64,7 +83,8 @@ function keyboard(s) {
 
 function feedbackLine(s) {
   if (s.screen === 'linked') {
-    return `<div class="feedback good">LINKED! <b>+${s.lastGain}</b> — one letter, five words.</div>`;
+    const chain = s.chain.length;
+    return `<div class="feedback good">LINKED! <b>+${s.lastGain}</b> — ${s.lastGuess.letter} joins the chain · ${chain} link${chain === 1 ? '' : 's'}.</div>`;
   }
   if (s.wrongCount >= 3) {
     const a = s.puzzles[s.round].answer;
@@ -88,9 +108,10 @@ function playScreen(s) {
       })
     : null;
   const rows = puzzle.patterns.map((p, i) => {
-    return wordRow(p, i, solved, s.revealed.has(i), puzzle.answer, s.lastGuess && !s.lastGuess.correct ? s.lastGuess.letter : null, flashFits);
+    return wordRow(p, i, solved, s.revealed.has(i), puzzle.answer, s.lastGuess && !s.lastGuess.correct ? s.lastGuess.letter : null, flashFits, i === puzzle.keyIndex);
   }).join('');
   return `${topbar(s)}
+  ${chainStrip(s)}
   <div class="words"><div class="linkline"></div>${rows}</div>
   ${feedbackLine(s)}
   ${keyboard(s)}`;
@@ -98,12 +119,13 @@ function playScreen(s) {
 
 function titleScreen(s) {
   return `${topbar(s)}
+  ${chainStrip(s)}
   <div class="hero">
-    <div class="tagline">Five words. <span class="amber">One letter.</span></div>
+    <div class="tagline">Five words. <span class="amber">One letter.</span> One chain.</div>
     <div class="howto">
       <div class="howrow"><span class="n">1</span> Five words, one letter missing from each.</div>
       <div class="howrow"><span class="n">2</span> The <b>same letter</b> completes all five — find it.</div>
-      <div class="howrow"><span class="n">3</span> A wrong letter tells you how many words it fits. Decoys fit 4 of 5 — check them all.</div>
+      <div class="howrow"><span class="n">3</span> The <b>KEY</b> word rules out the decoy. Every solve adds its letter to your chain — lose a life and the chain breaks.</div>
     </div>
     <div class="example">
       <div class="word"><span class="tile">B</span><span class="tile blank demo">A</span><span class="tile">T</span></div>
@@ -121,7 +143,8 @@ function titleScreen(s) {
 function overScreen(s) {
   const grade = s.solved >= 9 ? 'Wordsmith!' : s.solved >= 7 ? 'Sharp linker!' : s.solved >= 5 ? 'Getting warm.' : 'The link got away.';
   return `${topbar(s)}
-  <div class="hero">
+  ${chainStrip(s)}
+  <div class="hero over">
     <div class="tagline">${grade}</div>
     <div class="bigscore">${s.score}</div>
     <div class="stats">Solved <b>${s.solved} / 10</b> puzzles &nbsp;·&nbsp; Best streak <b>${s.bestStreak}</b> &nbsp;·&nbsp; Best score <b>${s.best}</b></div>
