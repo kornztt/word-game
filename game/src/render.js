@@ -16,19 +16,51 @@ function hearts(n) {
   return '♥'.repeat(Math.max(0, n)) + '<span class="lost">' + '♥'.repeat(Math.max(0, 3 - n)) + '</span>';
 }
 
-/** The chain: link letters of consecutive solves, as big medallions.
+/** The chain ladder: link letters of consecutive solves as BIG medallions
+ *  on a vertical gold rail down the left side of the board — the chain IS
+ *  the board's frame, so it reads at thumbnail size in every shot.
  *  Title shows a sample chain; play shows the live chain; the end screen
  *  shows the best chain of the game. One dashed slot marks the next link. */
-function chainStrip(s) {
+function chainLadder(s) {
   let letters, label;
   if (s.screen === 'title') { letters = ['A', 'E', 'T']; label = 'CHAIN'; }
   else if (s.screen === 'over') { letters = s.bestChain; label = 'BEST CHAIN'; }
   else { letters = s.chain; label = 'CHAIN'; }
-  const medallions = letters.map((L) => `<span class="link">${esc(L)}</span>`).join('');
-  const next = s.screen === 'over' ? '' : '<span class="link next">?</span>';
-  const empty = letters.length === 0 && s.screen !== 'title'
-    ? '<span class="chainnote">solve a puzzle to start the chain</span>' : '';
-  return `<div class="chainrow"><span class="chainlabel">${label}</span>${medallions}${next}${empty}</div>`;
+  const parts = [`<div class="ladlabel">${label}</div>`];
+  letters.forEach((L, i) => {
+    if (i > 0) parts.push('<div class="clink"></div>');
+    parts.push(`<span class="link">${esc(L)}</span>`);
+  });
+  if (s.screen !== 'over') {
+    if (letters.length > 0) parts.push('<div class="clink"></div>');
+    parts.push('<span class="link next">?</span>');
+  }
+  if (letters.length === 0 && s.screen !== 'title') {
+    parts.push('<span class="chainnote">solve to start the chain</span>');
+  }
+  return `<div class="ladder">${parts.join('')}</div>`;
+}
+
+/** The KEY card: the word that rules the decoy out, shown BIG on the right
+ *  of the board — the strategy layer the old 13px pill never showed. */
+function keyCard(s) {
+  if (s.screen !== 'play' && s.screen !== 'linked') return '';
+  const puzzle = s.puzzles[s.round];
+  const p = puzzle.patterns[puzzle.keyIndex];
+  const solved = s.screen === 'linked';
+  const tiles = [...p.text].map((ch) => {
+    if (ch === '_') {
+      const filled = solved ? puzzle.answer : '';
+      const cls = solved ? ' ksolved' : ' kblank';
+      return `<span class="ktile${cls}">${filled}</span>`;
+    }
+    return `<span class="ktile">${esc(ch)}</span>`;
+  }).join('');
+  return `<div class="keycard">
+    <div class="klabel">KEY</div>
+    <div class="kword">${tiles}</div>
+    <div class="knote">this word rules out the decoy</div>
+  </div>`;
 }
 
 function topbar(s) {
@@ -39,7 +71,7 @@ function topbar(s) {
   </header>`;
 }
 
-function wordRow(p, i, solved, isRevealed, answer, flashLetter, flashFits, isKey) {
+function wordRow(p, i, solved, isRevealed, answer, flashLetter, flashFits) {
   const tiles = [];
   for (let j = 0; j < p.text.length; j++) {
     const ch = p.text[j];
@@ -55,8 +87,7 @@ function wordRow(p, i, solved, isRevealed, answer, flashLetter, flashFits, isKey
     }
   }
   const flash = flashLetter && flashFits && flashFits[i] ? ' flash' : '';
-  const key = isKey && !solved ? '<span class="keypill">KEY</span>' : '';
-  return `<div class="word${flash}" data-word="${i}">${tiles.join('')}${key}</div>`;
+  return `<div class="word${flash}" data-word="${i}">${tiles.join('')}</div>`;
 }
 
 function keyboard(s) {
@@ -93,7 +124,7 @@ function feedbackLine(s) {
   }
   if (s.lastGuess && !s.lastGuess.correct) {
     const g = s.lastGuess;
-    return `<div class="feedback"><b>${g.letter}</b> fits <b>${g.fits} of 5</b> — not the link. Check all five words.</div>`;
+    return `<div class="feedback"><b>DECOY</b> — ${g.letter} fits <b>${g.fits} of 5</b>. The KEY word rules it out.</div>`;
   }
   return `<div class="feedback">One letter fits all five words. Find it.</div>`;
 }
@@ -108,18 +139,36 @@ function playScreen(s) {
       })
     : null;
   const rows = puzzle.patterns.map((p, i) => {
-    return wordRow(p, i, solved, s.revealed.has(i), puzzle.answer, s.lastGuess && !s.lastGuess.correct ? s.lastGuess.letter : null, flashFits, i === puzzle.keyIndex);
+    return wordRow(p, i, solved, s.revealed.has(i), puzzle.answer, s.lastGuess && !s.lastGuess.correct ? s.lastGuess.letter : null, flashFits);
   }).join('');
   return `${topbar(s)}
-  ${chainStrip(s)}
-  <div class="words"><div class="linkline"></div>${rows}</div>
-  ${feedbackLine(s)}
-  ${keyboard(s)}`;
+  <div class="playgrid">
+    ${chainLadder(s)}
+    <div class="playmid">
+      <div class="words"><div class="linkline"></div>${rows}</div>
+      ${feedbackLine(s)}
+      ${keyboard(s)}
+    </div>
+    ${keyCard(s)}
+  </div>`;
+}
+
+/** The LINK WALL: the words behind every link in the best chain — the end
+ *  screen's empty bottom half, filled with content the player earned. */
+function linkWall(s) {
+  if (!s.bestChainPuzzles || s.bestChainPuzzles.length === 0) return '';
+  const rows = s.bestChainPuzzles.map((idx, i) => {
+    const puzzle = s.puzzles[idx];
+    const words = puzzle.patterns.map((p) => p.text.replace('_', puzzle.answer)).join(' · ');
+    return `<div class="wallrow"><span class="link">${esc(s.bestChain[i])}</span><span class="wallwords">${esc(words)}</span></div>`;
+  }).join('');
+  return `<div class="wall"><div class="walllabel">THE CHAIN'S WORDS — every link earned its words</div>${rows}</div>`;
 }
 
 function titleScreen(s) {
   return `${topbar(s)}
-  ${chainStrip(s)}
+  <div class="titlewrap">
+  ${chainLadder(s)}
   <div class="hero">
     <div class="tagline">Five words. <span class="amber">One letter.</span> One chain.</div>
     <div class="howto">
@@ -137,20 +186,24 @@ function titleScreen(s) {
     </div>
     <button class="bigbtn start" data-action="start">START — 10 PUZZLES</button>
     <div class="bestline">${s.best > 0 ? `Best score: <b>${s.best}</b>` : 'First game — good luck.'} &nbsp;·&nbsp; 3 lives · streaks multiply points</div>
+  </div>
   </div>`;
 }
 
 function overScreen(s) {
   const grade = s.solved >= 9 ? 'Wordsmith!' : s.solved >= 7 ? 'Sharp linker!' : s.solved >= 5 ? 'Getting warm.' : 'The link got away.';
   return `${topbar(s)}
-  ${chainStrip(s)}
+  <div class="overwrap">
+  ${chainLadder(s)}
   <div class="hero over">
     <div class="tagline">${grade}</div>
     <div class="bigscore">${s.score}</div>
     <div class="stats">Solved <b>${s.solved} / 10</b> puzzles &nbsp;·&nbsp; Best streak <b>${s.bestStreak}</b> &nbsp;·&nbsp; Best score <b>${s.best}</b></div>
     <button class="bigbtn start" data-action="start">PLAY AGAIN</button>
     <div class="bestline">Tap a letter or type — M mutes sound</div>
-  </div>`;
+  </div>
+  </div>
+  ${linkWall(s)}`;
 }
 
 export function render(app, s) {

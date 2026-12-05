@@ -104,12 +104,15 @@ const s2 = g2.state;
 g2.start();
 g2.guess(g2.current().answer);
 check('chain gains the link letter on a solve', s2.chain.length === 1 && s2.chain[0] === g2.state.puzzles[0].answer, JSON.stringify(s2.chain));
+check('chainPuzzles records the solved puzzle index', s2.chainPuzzles.length === 1 && s2.chainPuzzles[0] === 0, JSON.stringify(s2.chainPuzzles));
 g2.next();
 g2.guess(g2.current().answer);
 g2.next();
 g2.guess(g2.current().answer);
 check('chain grows to 3 after 3 solves', s2.chain.length === 3, JSON.stringify(s2.chain));
+check('chainPuzzles grows with the chain', s2.chainPuzzles.join(',') === '0,1,2', JSON.stringify(s2.chainPuzzles));
 check('bestChain snapshots the 3-link chain', s2.bestChain.length === 3 && s2.bestChain.join('') === s2.chain.join(''));
+check('bestChainPuzzles snapshots the 3 puzzles', s2.bestChainPuzzles.join(',') === '0,1,2', JSON.stringify(s2.bestChainPuzzles));
 check('streak bonus still counts chain links', s2.streak === 3);
 // Lose a life on the next puzzle: three wrong guesses.
 g2.next();
@@ -117,9 +120,12 @@ const p4 = g2.current();
 const bads = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter((L) => L !== p4.answer);
 g2.guess(bads[0]); g2.guess(bads[1]); g2.guess(bads[2]);
 check('lost life breaks the chain', s2.chain.length === 0 && s2.lives === 2);
+check('lost life clears chainPuzzles too', s2.chainPuzzles.length === 0);
 check('bestChain survives the break', s2.bestChain.length === 3);
+check('bestChainPuzzles survives the break', s2.bestChainPuzzles.join(',') === '0,1,2');
 g2.restart();
 check('restart clears chain and bestChain', s2.chain.length === 0 && s2.bestChain.length === 0 && s2.bestStreak === 0);
+check('restart clears chainPuzzles and bestChainPuzzles', s2.chainPuzzles.length === 0 && s2.bestChainPuzzles.length === 0);
 
 console.log(`probe: ${pass} passed, ${fail} failed, ${puzzles} puzzles verified`);
 process.exit(fail ? 1 : 0);

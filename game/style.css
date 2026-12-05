@@ -17,40 +17,56 @@ body {
 .title { font-family: Georgia, "Times New Roman", serif; font-size: 36px; font-weight: 700; letter-spacing: 6px; }
 .title::after { content: ""; display: block; width: 120px; height: 4px; background: #f2b705; margin-top: 4px; }
 
-/* the chain — link letters of consecutive solves, as medallions */
-.chainrow { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 10px; min-height: 46px; }
-.chainlabel { font-size: 13px; letter-spacing: 3px; color: #8a8378; font-weight: 700; margin-right: 4px; }
+/* the chain ladder — big gold medallions on a vertical rail down the
+   left side of the board; the chain IS the frame, so it reads at
+   thumbnail size in every shot. Connectors stretch to fill the rail. */
+.ladder { display: flex; flex-direction: column; align-items: center; width: 88px; flex: none; align-self: stretch; padding-top: 4px; }
+.ladlabel { font-size: 11px; letter-spacing: 1px; color: #8a8378; font-weight: 700; margin-bottom: 8px; text-align: center; white-space: nowrap; }
 .link {
-  width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;
+  width: 64px; height: 64px; display: inline-flex; align-items: center; justify-content: center;
   background: #f2b705; border: 2px solid #b98a00; border-radius: 50%;
-  font-size: 24px; font-weight: 800; color: #232323;
+  font-size: 36px; font-weight: 800; color: #232323; flex: none;
 }
 .link.next { background: transparent; border-style: dashed; border-color: #c9c2b2; color: #b9b2a2; }
-.chainnote { font-size: 14px; color: #8a8378; }
+.clink { flex: 1; min-height: 10px; width: 10px; background: #f2b705; border-radius: 5px; }
+.chainnote { font-size: 13px; color: #8a8378; text-align: center; margin-top: 6px; }
+
+/* play grid: ladder | board | KEY card */
+.playgrid { display: flex; gap: 24px; align-items: stretch; margin-top: 8px; }
+.playmid { flex: 1; min-width: 0; }
+.keycard {
+  width: 212px; flex: none; align-self: flex-start; margin-top: 96px;
+  background: #fff8e0; border: 2px solid #f2b705; border-radius: 14px;
+  padding: 14px 12px 12px; text-align: center;
+}
+.klabel { font-size: 16px; letter-spacing: 4px; font-weight: 800; color: #b98a00; }
+.kword { display: flex; justify-content: center; gap: 4px; margin-top: 10px; }
+.ktile {
+  width: 30px; height: 36px; display: flex; align-items: center; justify-content: center;
+  background: #fff; border: 1.5px solid #ddd5c4; border-radius: 7px;
+  font-size: 22px; font-weight: 700;
+}
+.ktile.kblank { border: 2px dashed #f2b705; background: #fffbe8; }
+.ktile.ksolved { background: #3d8b4f; border-color: #3d8b4f; color: #fff; }
+.knote { font-size: 13px; color: #8a8378; margin-top: 10px; line-height: 1.35; }
 .meta { font-size: 15px; letter-spacing: 1px; color: #55524a; }
 .meta .hearts { color: #c0392b; font-size: 17px; letter-spacing: 2px; }
 .meta .hearts .lost { color: #d8d2c4; }
 
 /* word rows + link line */
-.words { position: relative; width: 820px; margin: 8px auto 0; display: flex; flex-direction: column; gap: 6px; }
+.words { position: relative; width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
 .linkline { position: absolute; left: 50%; top: 6px; bottom: 6px; width: 10px; margin-left: -5px; background: #f2b705; border-radius: 5px; z-index: 0; }
 .word { display: flex; justify-content: center; gap: 6px; position: relative; z-index: 1; }
 .tile {
-  width: 62px; height: 64px; display: flex; align-items: center; justify-content: center;
+  width: 68px; height: 70px; display: flex; align-items: center; justify-content: center;
   background: #fff; border: 1.5px solid #ddd5c4; border-radius: 10px;
-  font-size: 42px; font-weight: 600; text-transform: uppercase;
+  font-size: 46px; font-weight: 600; text-transform: uppercase;
 }
 .tile.blank { border: 2px dashed #f2b705; background: #fffbe8; }
 .tile.blank.ghost { color: #d4a017; }
 .tile.blank.revealed { border-style: solid; border-color: #f2b705; color: #b98a00; }
 .tile.solved { background: #e4f2e7; border-color: #3d8b4f; color: #2c6b3a; }
 .tile.blank.solved { background: #3d8b4f; border-color: #3d8b4f; color: #fff; }
-/* KEY pill: marks the word that rules the decoy out. */
-.keypill {
-  position: absolute; left: calc(50% + 270px); top: 50%; transform: translateY(-50%);
-  background: #f2b705; color: #232323; font-size: 13px; font-weight: 800; letter-spacing: 2px;
-  padding: 5px 10px; border-radius: 999px; white-space: nowrap;
-}
 .word.flash .tile.blank { animation: wobble 0.45s ease; }
 @keyframes wobble { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 
@@ -87,7 +103,18 @@ body {
 .bigbtn.start { margin-top: 10px; }
 
 /* title + end screens */
-.hero { text-align: center; padding-top: 8px; }
+.titlewrap { display: flex; gap: 24px; align-items: stretch; margin-top: 8px; }
+.titlewrap .hero { flex: 1; min-width: 0; }
+.overwrap { display: flex; gap: 24px; align-items: stretch; margin-top: 8px; }
+.overwrap .hero { flex: 1; min-width: 0; }
+/* LINK WALL: the words behind every link in the best chain — fills the
+   end screen's old empty bottom half with earned content. */
+.wall { margin-top: 8px; border-top: 2px solid #e5dfd2; padding-top: 8px; }
+.walllabel { font-size: 13px; letter-spacing: 3px; color: #8a8378; font-weight: 700; text-align: center; margin-bottom: 6px; }
+.wallrow { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 4px; }
+.wallrow .link { width: 32px; height: 32px; font-size: 18px; }
+.wallwords { font-size: 21px; font-weight: 700; color: #2c6b3a; letter-spacing: 2px; }
+.hero { text-align: center; padding-top: 20px; }
 .tagline { font-family: Georgia, serif; font-size: 32px; font-weight: 700; margin-bottom: 10px; }
 .howto { width: 680px; margin: 0 auto; text-align: left; font-size: 18px; line-height: 1.45; }
 .howrow { margin-bottom: 6px; }
@@ -102,9 +129,9 @@ body {
 .example .tile.blank.demo { background: #3d8b4f; border: 2px solid #3d8b4f; color: #fff; }
 .excap { margin-top: 8px; font-size: 15px; color: #55524a; letter-spacing: 1px; }
 .bestline { margin-top: 8px; font-size: 15px; color: #8a8378; }
-/* End screen: center the payoff block instead of leaving a void below. */
-.hero.over { padding-top: 52px; }
-.bigscore { font-size: 88px; font-weight: 800; line-height: 1; margin: 8px 0 14px; }
+/* End screen: the payoff block sits beside the ladder, the wall below. */
+.hero.over { padding-top: 8px; }
+.bigscore { font-size: 72px; font-weight: 800; line-height: 1; margin: 6px 0 10px; }
 .stats { font-size: 19px; color: #55524a; margin-bottom: 8px; }
 
 /* Narrow screens: the scale is set from JS (main.js fit()), because

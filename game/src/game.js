@@ -43,6 +43,8 @@ export function createGame(seed) {
     lastGuess: null, // { letter, fits, correct }
     chain: [], // link letters of consecutive solves; a lost life breaks it
     bestChain: [], // the longest chain this game, kept after a break
+    chainPuzzles: [], // puzzle index behind each link in `chain`
+    bestChainPuzzles: [], // puzzle indices behind the longest chain
     roundStart: 0,
     roundSeconds: 0,
     hintUsed: false,
@@ -68,6 +70,8 @@ export function createGame(seed) {
     state.failed = 0;
     state.chain = [];
     state.bestChain = [];
+    state.chainPuzzles = [];
+    state.bestChainPuzzles = [];
     beginRound();
     emit();
   }
@@ -106,7 +110,11 @@ export function createGame(seed) {
       state.streak += 1;
       state.bestStreak = Math.max(state.bestStreak, state.streak);
       state.chain.push(L);
-      if (state.streak === state.bestStreak) state.bestChain = [...state.chain];
+      state.chainPuzzles.push(state.round);
+      if (state.streak === state.bestStreak) {
+        state.bestChain = [...state.chain];
+        state.bestChainPuzzles = [...state.chainPuzzles];
+      }
       state.solved += 1;
       state.lastGuess = { letter: L, fits: 5, correct: true };
       state.screen = 'linked';
@@ -122,6 +130,7 @@ export function createGame(seed) {
       state.failed += 1;
       state.streak = 0;
       state.chain = []; // a lost life breaks the chain
+      state.chainPuzzles = [];
       state.lives -= 1;
       state.lastGuess = { letter: L, fits, correct: false, lostLife: true };
     }
